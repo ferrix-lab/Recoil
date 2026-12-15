@@ -1,0 +1,55 @@
+name: Download stats snapshot
+
+# GitHub's download counter is cumulative with no history, and repo traffic data is deleted
+# after 14 days. Every day this does not run is data permanently lost, so it commits a daily
+# snapshot to the repository.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Collect snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p metrics
+
+          releases=$(gh api "repos/$REPO/releases" --paginate --jq '
+            [ .[] | { tag: .tag_name, published: .published_at,
+                      assets: [ .assets[] | { name: .name, downloads: .download_count } ] } ]')
+
+          # Traffic endpoints need push access; they fail closed rather than failing the run.
+          views=$(gh api "repos/$REPO/traffic/views" 2>/dev/null || echo 'null')
+          clones=$(gh api "repos/$REPO/traffic/clones" 2>/dev/null || echo 'null')
+
+          jq -c -n \
+            --arg date "$(date -u +%Y-%m-%d)" \
+            --argjson releases "$releases" \
+            --argjson views "$views" \
+            --argjson clones "$clones" \
+            '{date: $date, releases: $releases, views: $views, clones: $clones}' \
+            >> metrics/downloads.jsonl
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          if git diff --quiet metrics/downloads.jsonl; then
+            echo "No change to record."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics/downloads.jsonl
+          git commit -m "chore: download stats snapshot [skip ci]"
+          git push

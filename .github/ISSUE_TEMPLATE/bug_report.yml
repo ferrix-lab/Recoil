@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Recoil does not work as described
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Use
+        [private vulnerability reporting](https://github.com/CodeMaverick-143/Recoil/security/advisories/new).
+
+        Please avoid pasting full command lines or file paths — they often contain tokens.
+        A process *name* is usually enough.
+
+  - type: input
+    id: version
+    attributes:
+      label: Recoil version
+      placeholder: "1.4.3 — shown in the app footer"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (deb)
+        - Linux (rpm)
+        - Linux (AppImage)
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the System view
+        2. Search for ...
+        3. Click ...
+
+  - type: input
+    id: install-id
+    attributes:
+      label: Install ID (optional)
+      description: From Settings. Helps correlate a report with anonymous error data. Safe to leave blank.

@@ -1,12 +1,6 @@
 ---
 import { Apple, Package, Download, Copy, Check } from "lucide-react";
-import { WindowsLogo } from "./PlatformIcons";
-
-const releases = {
-    version: "1.4.3",
-    baseUrl:
-        "https://github.com/CodeMaverick-143/recoil/releases/latest/download",
-};
+import { ASSETS, RELEASE_URL, VERSION, assetUrl } from "../lib/release";
 
 interface Platform {
     name: string;
@@ -14,27 +8,20 @@ interface Platform {
     color: string;
     formats: { label: string; file: string }[];
     verificationCommand?: string;
+    verificationTitle?: string;
+    verificationBody?: string;
     cmdId?: string;
 }
 
 const platforms: Platform[] = [
     {
-        name: "Windows",
-        icon: WindowsLogo,
-        color: "text-blue-400",
-        formats: [
-            { label: "Installer (.exe)", file: "Recoil_1.4.3_x64-setup.exe" },
-            { label: "MSI Installer", file: "Recoil_1.4.3_x64_en-US.msi" },
-        ],
-    },
-    {
         name: "Linux",
         icon: Package,
         color: "text-orange-400",
         formats: [
-            { label: "Debian (.deb)", file: "Recoil_1.4.3_amd64.deb" },
-            { label: "RPM (.rpm)", file: "Recoil-1.4.3-1.x86_64.rpm" },
-            { label: "AppImage", file: "Recoil_1.4.3_amd64.AppImage" },
+            { label: "Debian (.deb)", file: ASSETS.deb },
+            { label: "RPM (.rpm)", file: ASSETS.rpm },
+            { label: "AppImage", file: ASSETS.appImage },
         ],
     },
     {
@@ -42,13 +29,20 @@ const platforms: Platform[] = [
         icon: Apple,
         color: "text-white",
         formats: [
-            { label: "Universal (.dmg)", file: "Recoil_1.4.3_universal.dmg" },
+            { label: "Universal (.dmg)", file: ASSETS.dmg },
             {
                 label: "Universal App (.tar.gz)",
-                file: "Recoil_universal.app.tar.gz",
+                file: ASSETS.appTarGz,
             },
         ],
-        verificationCommand: 'xattr -cr "/Applications/Recoil.app"',
+        // Recoil is not signed with an Apple certificate, so Gatekeeper blocks it on first
+        // launch. Users deserve the reason, not just a command to paste — a command that
+        // silences a security warning is a dangerous thing to learn without context.
+        verificationTitle: "macOS will block Recoil the first time",
+        verificationBody:
+            "Recoil is not signed with an Apple Developer certificate, so macOS quarantines it and may say it is \u201Cdamaged\u201D. It is not \u2014 that is the message for an app macOS cannot verify. Open System Settings \u2192 Privacy & Security and click Open Anyway, or remove just the quarantine flag:",
+        verificationCommand:
+            'xattr -dr com.apple.quarantine "/Applications/Recoil.app"',
         cmdId: "mac-install-cmd",
     },
 ];
@@ -63,12 +57,12 @@ const platforms: Platform[] = [
                 Install Anywhere
             </h2>
             <p class="text-slate-400 font-body max-w-2xl mx-auto text-lg">
-                Native performance on every platform. Choose the format that
-                works best for your system.
+                Native performance on macOS and Linux. Windows is not supported yet —
+                the port scanner and process control are Unix-only today.
             </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {
                 platforms.map((platform) => (
                     <div class="bg-white/5 border border-white/10 rounded-xl p-6 hover:border-white/20 transition-colors">
@@ -84,7 +78,7 @@ const platforms: Platform[] = [
                         <div class="space-y-3">
                             {platform.formats.map((format) => (
                                 <a
-                                    href={`${releases.baseUrl}/${format.file}`}
+                                    href={assetUrl(format.file)}
                                     class="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 transition-all font-body group"
                                 >
                                     <span class="text-slate-300 group-hover:text-white transition-colors">
@@ -128,10 +122,14 @@ const platforms: Platform[] = [
                                             />
                                         </svg>
                                     </div>
-                                    <p class="text-xs text-slate-400 leading-relaxed">
-                                        If the app doesn't open, run this in
-                                        Terminal:
-                                    </p>
+                                    <div>
+                                        <p class="text-xs font-semibold text-amber-200/90 leading-relaxed">
+                                            {platform.verificationTitle}
+                                        </p>
+                                        <p class="mt-1 text-xs text-slate-400 leading-relaxed">
+                                            {platform.verificationBody}
+                                        </p>
+                                    </div>
                                 </div>
                                 <div class="relative group/cmd">
                                     <code
@@ -162,9 +160,23 @@ const platforms: Platform[] = [
 
         <div class="mt-12 text-center">
             <p class="text-slate-500 text-sm font-mono">
-                Latest Version: v{releases.version} • SHA256 Verification Available
-                on GitHub
+                Latest Version: v{VERSION}
             </p>
+            <p class="mt-3 text-slate-400 text-sm max-w-2xl mx-auto leading-relaxed">
+                Every release ships a
+                <a
+                    href={RELEASE_URL}
+                    target="_blank"
+                    class="text-red-400 hover:text-red-300 underline font-mono"
+                    >SHA256SUMS.txt</a
+                >. Recoil is not signed with an Apple certificate, so on macOS this is the
+                strongest check available that what you downloaded is what was built:
+            </p>
+            <code
+                class="mt-3 inline-block text-xs font-mono text-slate-300 bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-left"
+            >
+                shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+            </code>
         </div>
     </div>
 </section>

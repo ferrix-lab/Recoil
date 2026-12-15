@@ -6,11 +6,32 @@ Recoil is a modern, tactical-themed system utility built with **Tauri v2** and *
 
 ## Features
 
-- **Live Port Monitoring**: Scans and lists active TCP listeners (LISTEN state only — no UDP, no established connections).
-- **Graceful Termination**: Sends `SIGTERM` and allows three seconds to shut down cleanly, escalating to `SIGKILL` only for processes that ignore it. Force kill is a separate, deliberate action.
+- **Live Port Monitoring**: Lists every TCP listener, one row per process and port. Every
+  worker of a pre-fork server (nginx, gunicorn) gets its own row. A laptop badge marks ports
+  only this Mac can reach. An orange globe marks ports open to your network, and **Open to
+  Network** lists just those.
+- **Who Owns Each Port**: Every row shows the process's real app icon, the user it runs as,
+  and the app that started it. For example, `node` on :3000 shows *Started from Cursor ·
+  ~/code/storefront*, with Cursor's icon badged on. Background apps, Homebrew services
+  and app helpers are labelled as such. Dev servers and databases get their own icons.
+- **Graceful Termination**: Sends `SIGTERM` and allows three seconds to shut down cleanly, escalating to `SIGKILL` only for processes that ignore it. Force Stop is a separate, deliberate action.
+- **Administrator Stop**: Processes owned by another user can be stopped behind the system's own
+  password prompt (Touch ID where available on macOS, polkit on Linux). Recoil never runs as root
+  and never sees the password.
 - **Protected Processes**: Refuses to signal anything your session depends on — `WindowServer`, `launchd`, `systemd`, PID 1, and Recoil's own process. Those rows are marked and disabled rather than failing after the click.
-- **Explicit Multi-Select**: Batch kills act only on rows you tick, and the confirmation names every process rather than counting them.
-- **Smart Search**: Filter by Process ID (PID), name (e.g. `node`, `python`), or port number.
+- **Apps and Background Views**: A sidebar groups processes into Apps (helpers counted with
+  their app), Background (menu bar apps, agents, services), My Processes and All Processes.
+- **Process Inspector**: `⌘I` or Space opens a Get Info panel. It shows the app icon, owner,
+  uptime, the ports it holds, the full chain of processes that started it, the command
+  line (credentials blanked), the working folder, and Reveal in Finder.
+- **Menu Bar Mode**: Keep Recoil in the menu bar with your listening ports one click away; it
+  leaves the Dock and closing the window hides it. Optional **Open at Login**.
+- **Native macOS Interface**: Light and dark appearance, vibrancy, a full menu bar, restored
+  window size and position, and a keyboard shortcut for every action (`⌘/` lists them).
+- **Finder-Style Selection**: Click, `⌘`-click and `⇧`-click to select. Right-click opens a
+  native context menu. Batch stops act only on the selection, and the confirmation names
+  every process rather than counting them. Hold `⌥` to turn Stop into Force Stop.
+- **Smart Search**: Filter by PID, port, process or app name, user, launching app or folder.
 - **System Telemetry**: Real-time CPU and memory usage.
 - **Platforms**: macOS and Linux. **Windows is not supported** — port scanning and process control are Unix-only today.
 
@@ -80,7 +101,7 @@ Before running Recoil, ensure you have the following installed:
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/yourusername/recoil.git
+    git clone https://github.com/CodeMaverick-143/Recoil.git
     cd recoil
     ```
 
@@ -107,7 +128,7 @@ The output binary/DMG will be available in `src-tauri/target/release/bundle/`.
 
 ## Troubleshooting
 
-- **Permissions**: Recoil uses `lsof` to find open ports and sends signals directly via `libc::kill`. This works for processes you own. Processes owned by another user report a `permission_denied` failure with an explanation — stop those from a terminal with `sudo` rather than running the GUI as root. Critical system processes are protected and cannot be signalled at all.
+- **Permissions**: Recoil uses `lsof` to find open ports and sends signals directly via `libc::kill`. This works for processes you own. For a process owned by another user, Recoil offers **Stop with Administrator Password…**, which uses the system authentication dialog — never run the GUI itself as root. Critical system processes are protected and cannot be signalled at all, with or without a password.
 - **"Trait Bound" Errors**: If you encounter compilation errors related to `Serialize`, ensure your `src-tauri/src/main.rs` includes `use serde::Serialize;`.
 
 ## Privacy & Telemetry

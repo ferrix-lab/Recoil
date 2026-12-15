@@ -2,15 +2,26 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
+    "core:window:allow-start-dragging",
     "opener:default",
     "updater:default",
-    "aptabase:default",
+    "process:allow-restart",
+    "aptabase:allow-track-event",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://github.com/CodeMaverick-143/Recoil" }]
+      "allow": [
+        {
+          "url": "https://github.com/CodeMaverick-143/Recoil"
+        },
+        {
+          "url": "https://github.com/CodeMaverick-143/Recoil/blob/main/PRIVACY.md"
+        }
+      ]
     }
   ]
 }

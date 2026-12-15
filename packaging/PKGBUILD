@@ -1,0 +1,37 @@
+# Maintainer: Arpit Sarang <see github.com/CodeMaverick-143>
+#
+# NOT YET SUBMITTED to the AUR. Before publishing:
+#   1. Fill in the sha256sums from the release's SHA256SUMS.txt (replace SKIP).
+#   2. Test in a clean chroot:  extra-x86_64-build
+#   3. namcap PKGBUILD recoil-bin-*.pkg.tar.zst
+#   4. Push to ssh://aur@aur.archlinux.org/recoil-bin.git with a .SRCINFO
+#      (makepkg --printsrcinfo > .SRCINFO)
+
+pkgname=recoil-bin
+_pkgname=recoil
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="Find and stop the process holding a network port"
+arch=('x86_64')
+url="https://github.com/CodeMaverick-143/Recoil"
+license=('MIT')
+# lsof is a hard runtime requirement: the port scan shells out to it and reports an
+# install hint rather than working without it.
+depends=('lsof' 'webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=('!strip' '!emptydirs')
+source=("$pkgname-$pkgver.deb::$url/releases/download/v$pkgver/Recoil_${pkgver}_amd64.deb")
+sha256sums=('SKIP')  # replace with the value from SHA256SUMS.txt
+
+package() {
+    bsdtar -xf data.tar.gz -C "$pkgdir"
+
+    # The deb ships the license inline; mirror it where Arch expects it.
+    install -Dm644 "$pkgdir/usr/share/doc/$_pkgname/copyright" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+}
+
+prepare() {
+    bsdtar -xf "$pkgname-$pkgver.deb"
+}

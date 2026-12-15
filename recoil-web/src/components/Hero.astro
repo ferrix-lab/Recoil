@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, Copy, Check } from "lucide-react";
+import { ASSETS, RELEASE_URL, VERSION, assetUrl } from "../lib/release";
 ---
 
 <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
@@ -16,7 +17,7 @@ import { ArrowRight, Copy, Check } from "lucide-react";
         >
             <span class="w-2 h-2 rounded-full bg-recoil-red animate-pulse"
             ></span>
-            <span>v1.4.3 Available Now</span>
+            <span>v{VERSION} Available Now</span>
         </div>
 
         <h1
@@ -42,7 +43,9 @@ import { ArrowRight, Copy, Check } from "lucide-react";
             >
                 <a
                     id="download-btn"
-                    href="https://github.com/CodeMaverick-143/recoil/releases/latest"
+                    href={RELEASE_URL}
+                    data-mac={assetUrl(ASSETS.dmg)}
+                    data-linux={assetUrl(ASSETS.deb)}
                     class="w-full sm:w-auto group relative flex items-center justify-center gap-3 bg-white text-recoil-bg px-8 py-4 rounded-md font-bold text-lg hover:bg-slate-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] font-body tracking-tight"
                 >
                     <span id="download-text">Download for Free</span>
@@ -112,26 +115,26 @@ import { ArrowRight, Copy, Check } from "lucide-react";
 <script>
     const btn = document.getElementById("download-btn") as HTMLAnchorElement;
     const txt = document.getElementById("download-text");
-    const platform = navigator.platform.toLowerCase();
-    const userAgent = navigator.userAgent.toLowerCase();
 
-    // Base URL for latest release downloads
-    const BASE_URL =
-        "https://github.com/CodeMaverick-143/recoil/releases/latest/download";
+    // navigator.platform is deprecated; prefer UA Client Hints where the browser has them.
+    const uaData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
+    const platform = (uaData?.platform ?? navigator.userAgent).toLowerCase();
+    // iPadOS reports itself as a Mac; a touch screen gives it away. It cannot run a .dmg.
+    const isIPad = platform.includes("mac") && navigator.maxTouchPoints > 1;
 
-    // Simple detection logic
     const macCmd = document.getElementById("mac-cmd-container");
 
-    if (platform.includes("mac") || userAgent.includes("mac")) {
+    if ((platform.includes("mac") || platform.includes("macos")) && !isIPad) {
         txt!.textContent = "Download for macOS";
-        btn.href = `${BASE_URL}/Recoil_1.4.3_universal.dmg`;
+        btn.href = btn.dataset.mac!;
         macCmd?.classList.remove("hidden");
-    } else if (platform.includes("win") || userAgent.includes("windows")) {
-        txt!.textContent = "Download for Windows";
-        btn.href = `${BASE_URL}/Recoil_1.4.3_x64-setup.exe`;
-    } else if (platform.includes("linux") || userAgent.includes("linux")) {
+    } else if (platform.includes("win")) {
+        // No Windows build exists — the release matrix is macOS and Linux only.
+        txt!.textContent = "Not available for Windows";
+        btn.href = "#download";
+    } else if (platform.includes("linux") && !platform.includes("android")) {
         txt!.textContent = "Download for Linux";
-        btn.href = `${BASE_URL}/Recoil_1.4.3_amd64.deb`;
+        btn.href = btn.dataset.linux!;
     }
 
     // Copy functionality

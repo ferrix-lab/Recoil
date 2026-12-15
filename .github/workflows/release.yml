@@ -9,6 +9,9 @@ jobs:
   publish:
     permissions:
       contents: write
+    # Both matrix legs resolve the same release, so either one's id is correct.
+    outputs:
+      release_id: ${{ steps.tauri.outputs.releaseId }}
     strategy:
       fail-fast: false
       matrix:
@@ -18,15 +21,62 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version lockstep
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          pkg=$(node -p "require('./package.json').version")
+          conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          cargo=$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d'"' -f2)
+          echo "tag=$tag package.json=$pkg tauri.conf.json=$conf Cargo.toml=$cargo"
+          if [ "$tag" != "$pkg" ] || [ "$tag" != "$conf" ] || [ "$tag" != "$cargo" ]; then
+            echo "::error::Version mismatch. The tag, package.json, tauri.conf.json and Cargo.toml must agree."
+            echo "::error::A v0.2.5 tag once shipped 0.1.0 binaries this way."
+            exit 1
+          fi
+
+      - name: Generate release notes
+        id: notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            echo "notes<<RELEASE_NOTES_EOF"
+            if [ -n "$previous" ]; then
+              echo "### Changes since $previous"
+              echo
+              git log --no-merges --pretty=format:'- %s' "$previous..${GITHUB_REF_NAME}"
+              echo
+            else
+              echo "### Changes"
+              echo
+              git log --no-merges --pretty=format:'- %s' -n 50
+              echo
+            fi
+            echo
+            echo "Verify your download with the attached \`SHA256SUMS.txt\`:"
+            echo '```'
+            echo "shasum -a 256 -c SHA256SUMS.txt --ignore-missing   # macOS"
+            echo "sha256sum -c SHA256SUMS.txt --ignore-missing       # Linux"
+            echo '```'
+            echo
+            echo "macOS builds are not signed with an Apple certificate. See the README for what that means and how to open the app the first time."
+            echo "RELEASE_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: lts/*
 
       - name: Install Rust Stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
@@ -37,18 +87,78 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 
       - name: Install Frontend Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build and Release
-        uses: tauri-apps/tauri-action@v0
+        id: tauri
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Apple Developer ID signing and notarization. Every one of these is empty until
+          # the secrets are added, and tauri-action skips signing when they are — so this
+          # builds exactly as before until the certificate exists. See docs/RELEASING.md.
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           tagName: v__VERSION__
           releaseName: "Recoil v__VERSION__"
-          releaseBody: "New tactical update for Recoil. Includes performance optimizations and monitoring enhancements."
+          releaseBody: ${{ steps.notes.outputs.notes }}
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.platform == 'macos-latest' && '--target universal-apple-darwin' || '' }}
+
+  # Recoil's macOS builds are unsigned by decision, so published checksums are the only
+  # integrity signal a careful user has. This runs after every artifact is uploaded and
+  # attaches one SHA256SUMS.txt covering all of them.
+  checksums:
+    needs: publish
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Publish SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$RELEASE_ID" ]; then
+            echo "::error::No release id from the publish job — cannot attach checksums."
+            exit 1
+          fi
+
+          gh api "repos/$REPO/releases/$RELEASE_ID/assets" --paginate \
+            --jq '.[] | [.id, .name] | @tsv' > assets.tsv
+
+          mkdir -p assets
+          while IFS=$'\t' read -r id name; do
+            # A re-run must replace the previous sums file, never checksum it.
+            if [ "$name" = "SHA256SUMS.txt" ]; then
+              gh api -X DELETE "repos/$REPO/releases/assets/$id"
+              continue
+            fi
+            gh api -H "Accept: application/octet-stream" \
+              "repos/$REPO/releases/assets/$id" > "assets/$name"
+          done < assets.tsv
+
+          if [ -z "$(ls -A assets)" ]; then
+            echo "::error::Release $RELEASE_ID has no assets to checksum."
+            exit 1
+          fi
+
+          (cd assets && sha256sum *) > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+          curl --fail -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: text/plain" \
+            --data-binary @SHA256SUMS.txt \
+            "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=SHA256SUMS.txt"

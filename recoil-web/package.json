@@ -9,7 +9,11 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@aptabase/web": "^0.4.3",
     "@astrojs/react": "^4.4.2",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/sora": "^5.3.1",
     "@tailwindcss/vite": "^4.1.18",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",

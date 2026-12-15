@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/CodeMaverick-143/Recoil/security/advisories/new
+    about: Report privately. Please do not open a public issue for security problems.
+  - name: Questions and ideas
+    url: https://github.com/CodeMaverick-143/Recoil/discussions
+    about: For anything that is not a specific bug or feature request.

@@ -1,16 +1,320 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #0f172a;
-  --color-primary: #ef4444;
-  --color-surface: #1e293b;
-  --color-muted: #94a3b8;
+/*
+  Native macOS design system.
 
-  --font-mono: "JetBrains Mono", monospace;
+  Every colour is a semantic token in the spirit of AppKit's dynamic system colours —
+  `label`, `secondary-label`, `separator`, `control-accent` — defined separately for light
+  and dark rather than inverted: dark mode needs *more* separation between surface levels,
+  light mode less. Accents are Apple's system palette, each with its dark-mode variant.
+
+  On macOS the window has native vibrancy behind it (tauri.conf.json `windowEffects`), so
+  the toolbar, status bar and inspector are translucent and pick up the desktop; the
+  content area stays opaque for readability. Elsewhere the same tokens resolve to solid
+  surfaces.
+*/
+
+:root {
+  color-scheme: light dark;
+
+  --window: #ffffff;
+  --chrome: rgba(246, 246, 246, 0.78);
+  --chrome-solid: #f3f3f3;
+  --sidebar: rgba(236, 236, 238, 0.72);
+  --sidebar-selection: rgba(0, 0, 0, 0.075);
+  --sidebar-card: rgba(255, 255, 255, 0.55);
+  --inspector: #f7f7f8;
+  --card: #ffffff;
+  --port: #f2f2f4;
+  --port-exposed: #c25400;
+  --elevated: #ffffff;
+  --control: #ffffff;
+  --row-alt: rgba(0, 0, 0, 0.022);
+  --hover: rgba(0, 0, 0, 0.045);
+  --press: rgba(0, 0, 0, 0.09);
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-strong: rgba(120, 120, 128, 0.2);
+
+  --label: #1d1d1f;
+  --label-2: rgba(0, 0, 0, 0.56);
+  --label-3: rgba(0, 0, 0, 0.32);
+  --separator: rgba(0, 0, 0, 0.1);
+  --separator-strong: rgba(0, 0, 0, 0.16);
+
+  --accent: #007aff;
+  --selection: #0064e1;
+  --red: #ff3b30;
+  --green: #28a745;
+  --orange: #ff9500;
+  --yellow: #ffcc00;
+  --purple: #af52de;
+  --teal: #0fa5c8;
+  --indigo: #5856d6;
+
+  --shadow-sm: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.08),
+    0 8px 30px rgba(0, 0, 0, 0.14), 0 24px 60px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window: #1e1e1e;
+    --chrome: rgba(42, 42, 44, 0.66);
+    --chrome-solid: #2a2a2c;
+    --sidebar: rgba(32, 32, 34, 0.62);
+    --sidebar-selection: rgba(255, 255, 255, 0.1);
+    --sidebar-card: rgba(255, 255, 255, 0.05);
+    --inspector: #232325;
+    --card: rgba(255, 255, 255, 0.045);
+    --port: rgba(255, 255, 255, 0.07);
+    --port-exposed: #ffb340;
+    --elevated: #2c2c2e;
+    --control: #3a3a3c;
+    --row-alt: rgba(255, 255, 255, 0.028);
+    --hover: rgba(255, 255, 255, 0.06);
+    --press: rgba(255, 255, 255, 0.11);
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-strong: rgba(120, 120, 128, 0.36);
+
+    --label: #f5f5f7;
+    --label-2: rgba(235, 235, 245, 0.6);
+    --label-3: rgba(235, 235, 245, 0.3);
+    --separator: rgba(255, 255, 255, 0.09);
+    --separator-strong: rgba(255, 255, 255, 0.16);
+
+    --accent: #0a84ff;
+    --selection: #0058d0;
+    --red: #ff453a;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --yellow: #ffd60a;
+    --purple: #bf5af2;
+    --teal: #64d2ff;
+    --indigo: #5e5ce6;
+
+    --shadow-sm: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.3),
+      0 8px 30px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Without native vibrancy behind it, translucency just reads as washed out. */
+html:not(.vibrant) {
+  --chrome: var(--chrome-solid);
+  --sidebar: var(--chrome-solid);
+  --sidebar-card: var(--card);
+}
+
+@theme inline {
+  --color-window: var(--window);
+  --color-chrome: var(--chrome);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-selection: var(--sidebar-selection);
+  --color-sidebar-card: var(--sidebar-card);
+  --color-inspector: var(--inspector);
+  --color-card: var(--card);
+  --color-port: var(--port);
+  --color-port-exposed: var(--port-exposed);
+  --color-elevated: var(--elevated);
+  --color-control: var(--control);
+  --color-row-alt: var(--row-alt);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-separator: var(--separator);
+  --color-separator-strong: var(--separator-strong);
+
+  --color-accent: var(--accent);
+  --color-selection: var(--selection);
+  --color-sys-red: var(--red);
+  --color-sys-green: var(--green);
+  --color-sys-orange: var(--orange);
+  --color-sys-yellow: var(--yellow);
+  --color-sys-purple: var(--purple);
+  --color-sys-teal: var(--teal);
+  --color-sys-indigo: var(--indigo);
+
+  --shadow-mac-sm: var(--shadow-sm);
+  --shadow-mac-md: var(--shadow-md);
+  --shadow-mac-lg: var(--shadow-lg);
+}
+
+@theme {
+  /* -apple-system resolves to SF Pro on macOS; Inter is the bundled fallback for Linux. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI",
+    sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, "JetBrains Mono", monospace;
+
+  --ease-mac: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --animate-sheet-in: sheet-in 0.26s var(--ease-mac) both;
+  --animate-fade-in: fade-in 0.18s ease-out both;
+  --animate-inspector-in: inspector-in 0.26s var(--ease-mac) both;
+  --animate-toast-in: toast-in 0.3s var(--ease-spring) both;
+  --animate-bar-in: bar-in 0.28s var(--ease-spring) both;
+  --animate-pop-in: pop-in 0.2s var(--ease-mac) both;
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Sheets drop from under the toolbar, as AppKit sheets do. */
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(-14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes inspector-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes bar-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
 }
 
 @layer base {
-  body {
-    @apply bg-background text-slate-50 font-sans;
+  html,
+  body,
+  #root {
+    height: 100%;
   }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--label);
+    background: var(--window);
+    -webkit-font-smoothing: antialiased;
+    /* Desktop apps do not rubber-band, select their chrome, or show a text cursor on labels. */
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  /* Vibrancy needs the page itself to be see-through; opaque regions paint their own. */
+  html.vibrant body {
+    background: transparent;
+  }
+
+  input,
+  textarea,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  button {
+    cursor: default;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--accent) 50%, transparent);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* AppKit-style overlay scrollbars: invisible until the pointer is over the scroller. */
+@utility mac-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover {
+    scrollbar-color: var(--fill-strong) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: var(--fill-strong);
+    background-clip: content-box;
+  }
+}
+
+/* Translucent material with Apple's saturation boost, for floating panels and toasts. */
+@utility material {
+  background: color-mix(in oklab, var(--elevated) 92%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+@utility hairline-b {
+  box-shadow: inset 0 -0.5px 0 var(--separator-strong);
+}
+
+@utility hairline-t {
+  box-shadow: inset 0 0.5px 0 var(--separator-strong);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Designed glyphs share an app icon's lighting: a top highlight, a hairline edge, a soft drop. */
+@utility glyph-tile {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.16);
 }

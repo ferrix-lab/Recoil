@@ -1,0 +1,30 @@
+---
+// Web analytics for the site, so the visit -> download funnel is not invisible.
+//
+// Inactive until PUBLIC_APTABASE_KEY is set in the deployment environment. Aptabase is
+// reused deliberately: it is already named as a sub-processor in the privacy policy.
+//
+// The SDK is bundled from npm and served from this site. It used to be imported at runtime
+// from esm.sh with no integrity check — a third-party CDN able to run arbitrary script on
+// the download page, and an unlisted party receiving every visitor's IP address.
+//
+// To activate: create a *web* app in Aptabase, then set PUBLIC_APTABASE_KEY (e.g. A-EU-...)
+// in the host's environment. No cookies, no cross-site identifiers, no consent banner needed.
+// The key is inlined at build time; without one the script below is a no-op and the SDK
+// chunk is never requested.
+---
+
+<script>
+    const key = import.meta.env.PUBLIC_APTABASE_KEY;
+    if (key) {
+        // A separate, self-hosted chunk, fetched only when analytics is switched on.
+        import("@aptabase/web")
+            .then(({ init, trackEvent }) => {
+                init(key);
+                trackEvent("page_view", { path: location.pathname });
+            })
+            .catch(() => {
+                /* Analytics must never break the page. */
+            });
+    }
+</script>

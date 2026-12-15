@@ -1,0 +1,153 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout title="Privacy Policy — Recoil">
+    <main class="bg-slate-950 min-h-screen">
+        <Navbar />
+
+        <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
+            <h1 class="text-4xl font-extrabold text-white">Privacy Policy</h1>
+            <p class="mt-3 text-sm text-slate-500">
+                Last updated 30 August 2026 · Applies to the Recoil desktop application
+            </p>
+
+            <p class="mt-8 text-slate-300 leading-relaxed">
+                Recoil lists the processes on your machine and lets you stop them. It therefore sees
+                some of the most sensitive material on a developer's computer: the names of what you
+                are running, the command lines you ran them with, and the ports they listen on.
+                <strong class="text-white">None of that ever leaves your machine.</strong>
+            </p>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">What Recoil collects</h2>
+            <p class="mt-4 text-slate-300 leading-relaxed">
+                One category, and you can switch it off:
+                <strong class="text-white">anonymous usage analytics</strong>, on by default. It
+                records which features get used — an event name plus a handful of properties — along
+                with your platform, app version, OS version and locale. Analytics are handled by
+                Aptabase's EU instance, which is anonymous by design: no account, no user identifier,
+                no cookie, no device fingerprint.
+            </p>
+
+            <div class="mt-6 rounded-lg border border-white/10 bg-slate-900/50 overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-slate-400 border-b border-white/10">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Event</th>
+                            <th class="px-4 py-3 font-semibold">Properties</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-300 font-mono text-xs">
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">app_started</td>
+                            <td class="px-4 py-3">platform</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">app_panicked</td>
+                            <td class="px-4 py-3">location (our source file, not the message)</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">view_changed</td>
+                            <td class="px-4 py-3">mode</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">single_kill_executed</td>
+                            <td class="px-4 py-3">mode, signal, escalated</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">batch_kill_executed</td>
+                            <td class="px-4 py-3">count, killed, failed, forced, mode</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">kill_failed</td>
+                            <td class="px-4 py-3">mode, kind</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">scan_failed</td>
+                            <td class="px-4 py-3">kind</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="px-4 py-3">update_available / started / installed / failed</td>
+                            <td class="px-4 py-3">version, stage</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3">ui_crashed</td>
+                            <td class="px-4 py-3">error_name</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="mt-6 text-slate-300 leading-relaxed">
+                Note what is <em>not</em> in that table: no process names, no PIDs, no ports, no
+                application names, no command lines, no file paths, no hostnames, no usernames.
+                <code class="text-red-400">kill_failed</code> reports the <em>kind</em> of failure and
+                never what was being killed.
+            </p>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">What Recoil does not collect</h2>
+            <ul class="mt-4 space-y-2 text-slate-300 leading-relaxed list-disc pl-5">
+                <li>
+                    <strong class="text-white">No personal data.</strong> No accounts, no sign-in, no
+                    email collection, no contact form. Recoil does not know who you are.
+                </li>
+                <li>
+                    <strong class="text-white">No crash reports.</strong> This build has no crash or
+                    error reporting of any kind.
+                </li>
+                <li><strong class="text-white">No process data.</strong> Ever.</li>
+                <li>
+                    <strong class="text-white">No advertising, profiling, or data sales.</strong>
+                    There is nothing to sell and no one to sell it to.
+                </li>
+            </ul>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">Turning analytics off</h2>
+            <p class="mt-4 text-slate-300 leading-relaxed">
+                Open <strong class="text-white">Settings</strong> — the gear in the app's footer — and
+                switch off <em>Anonymous usage analytics</em>. It takes effect immediately and persists
+                across launches, including for the event sent when the backend starts. The choice is
+                stored locally in <code class="text-red-400">settings.json</code> in Recoil's config
+                directory; deleting that file restores the default.
+            </p>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">Sub-processors</h2>
+            <p class="mt-4 text-slate-300 leading-relaxed">
+                <strong class="text-white">Aptabase</strong> (EU) for anonymous product analytics, and
+                <strong class="text-white">GitHub</strong> (US) for release hosting, update distribution
+                and source hosting. GitHub receives your IP address and user agent when the app checks
+                for updates, as with any web request. If a sub-processor is ever added, it appears here
+                before it starts receiving anything, and anything identifying will be opt-in and off by
+                default.
+            </p>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">Your rights</h2>
+            <p class="mt-4 text-slate-300 leading-relaxed">
+                Because analytics are anonymous, there is no record tied to you: no account to access,
+                no profile to export, and nothing to delete on request — the data cannot be traced back
+                to an individual. If that ever changes, this policy will describe the access and erasure
+                paths before the collection starts.
+            </p>
+
+            <h2 class="mt-12 text-2xl font-bold text-white">Contact</h2>
+            <p class="mt-4 text-slate-300 leading-relaxed">
+                Open an issue on
+                <a
+                    href="https://github.com/CodeMaverick-143/Recoil/issues"
+                    target="_blank"
+                    class="text-red-400 hover:text-red-300 underline">GitHub</a
+                >, or use
+                <a
+                    href="https://github.com/CodeMaverick-143/Recoil/security/advisories/new"
+                    target="_blank"
+                    class="text-red-400 hover:text-red-300 underline"
+                    >private vulnerability reporting</a
+                > for anything sensitive.
+            </p>
+        </article>
+
+        <Footer />
+    </main>
+</Layout>
