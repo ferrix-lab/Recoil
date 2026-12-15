@@ -345,6 +345,9 @@ pub fn tidy_path(path: &str) -> String {
 mod tests {
     use super::*;
 
+    /// An ordinary login account on whichever platform runs the tests.
+    const HUMAN: u32 = FIRST_HUMAN_UID + 1;
+
     #[test]
     fn bundle_path_takes_the_outermost_app() {
         let helper = "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper";
@@ -372,29 +375,32 @@ mod tests {
         let main = "/Applications/Cursor.app/Contents/MacOS/Cursor";
         let helper = "/Applications/Cursor.app/Contents/Frameworks/Cursor Helper (Plugin).app/Contents/MacOS/Cursor Helper (Plugin)";
         let xpc = "/Applications/Slack.app/Contents/XPCServices/Updater.xpc/Contents/MacOS/Updater";
-        assert_eq!(classify(Some(main), Some(501), false, false), Kind::App);
+        assert_eq!(classify(Some(main), Some(HUMAN), false, false), Kind::App);
         assert_eq!(
-            classify(Some(main), Some(501), true, false),
+            classify(Some(main), Some(HUMAN), true, false),
             Kind::Background
         );
         assert_eq!(
-            classify(Some(helper), Some(501), false, false),
+            classify(Some(helper), Some(HUMAN), false, false),
             Kind::Helper
         );
-        assert_eq!(classify(Some(xpc), Some(501), false, false), Kind::Helper);
+        assert_eq!(classify(Some(xpc), Some(HUMAN), false, false), Kind::Helper);
     }
 
     #[test]
     fn command_line_programs_split_on_who_started_them() {
         let node = "/opt/homebrew/bin/node";
-        assert_eq!(classify(Some(node), Some(501), false, true), Kind::Tool);
-        assert_eq!(classify(Some(node), Some(501), false, false), Kind::Service);
+        assert_eq!(classify(Some(node), Some(HUMAN), false, true), Kind::Tool);
+        assert_eq!(
+            classify(Some(node), Some(HUMAN), false, false),
+            Kind::Service
+        );
     }
 
     #[test]
     fn system_paths_and_accounts_are_system() {
         assert_eq!(
-            classify(Some("/usr/libexec/rapportd"), Some(501), false, false),
+            classify(Some("/usr/libexec/rapportd"), Some(HUMAN), false, false),
             Kind::System
         );
         assert_eq!(
@@ -406,7 +412,7 @@ mod tests {
         assert_eq!(
             classify(
                 Some("/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"),
-                Some(501),
+                Some(HUMAN),
                 false,
                 false
             ),
@@ -417,7 +423,7 @@ mod tests {
     #[test]
     fn toolchains_inside_xcode_are_tools() {
         let py = "/Applications/Xcode.app/Contents/Developer/usr/bin/python3";
-        assert_eq!(classify(Some(py), Some(501), false, true), Kind::Tool);
+        assert_eq!(classify(Some(py), Some(HUMAN), false, true), Kind::Tool);
     }
 
     #[test]
