@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         **Do not report security vulnerabilities here.** Use
-        [private vulnerability reporting](https://github.com/CodeMaverick-143/Recoil/security/advisories/new).
+        [private vulnerability reporting](https://github.com/ferrix-lab/Recoil/security/advisories/new).
 
         Please avoid pasting full command lines or file paths — they often contain tokens.
         A process *name* is usually enough.

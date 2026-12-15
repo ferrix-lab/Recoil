@@ -523,7 +523,7 @@ export default function App() {
       case "settings": setShowSettings(true); break;
       case "shortcuts": setShowShortcuts(true); break;
       case "check_updates": setManualUpdateCheck((n) => n + 1); break;
-      case "github": openUrl("https://github.com/CodeMaverick-143/Recoil").catch(() => undefined); break;
+      case "github": openUrl("https://github.com/ferrix-lab/Recoil").catch(() => undefined); break;
       case "view_ports": selectSection("ports"); break;
       case "view_processes": selectSection("apps"); break;
       case "find": focusSearch(); break;

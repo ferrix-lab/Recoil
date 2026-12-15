@@ -4,7 +4,7 @@ version = "1.4.3"
 description = "Find what's holding the port. Stop it cleanly."
 authors = ["Arpit Sarang"]
 license = "MIT"
-repository = "https://github.com/CodeMaverick-143/Recoil"
+repository = "https://github.com/ferrix-lab/Recoil"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

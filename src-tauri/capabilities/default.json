@@ -16,10 +16,10 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         {
-          "url": "https://github.com/CodeMaverick-143/Recoil"
+          "url": "https://github.com/ferrix-lab/Recoil"
         },
         {
-          "url": "https://github.com/CodeMaverick-143/Recoil/blob/main/PRIVACY.md"
+          "url": "https://github.com/ferrix-lab/Recoil/blob/main/PRIVACY.md"
         }
       ]
     }

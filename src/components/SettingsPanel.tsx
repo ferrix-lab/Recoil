@@ -8,8 +8,8 @@ import { Settings, TRACKED_EVENTS, saveSettings } from "../lib/telemetry";
 import { IS_MACOS } from "../lib/native";
 import { Button, Sheet, Switch } from "./ui";
 
-const PRIVACY_POLICY_URL = "https://github.com/CodeMaverick-143/Recoil/blob/main/PRIVACY.md";
-const REPO_URL = "https://github.com/CodeMaverick-143/Recoil";
+const PRIVACY_POLICY_URL = "https://github.com/ferrix-lab/Recoil/blob/main/PRIVACY.md";
+const REPO_URL = "https://github.com/ferrix-lab/Recoil";
 
 type Tab = "general" | "privacy" | "about";
 

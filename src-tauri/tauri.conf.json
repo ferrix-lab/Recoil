@@ -73,7 +73,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVBMTI1M0VGMzQxMjA4NjMKUldSakNCSTA3MU1TNms4eU5hdUpxUDMzOTRqVEc5d3M2SlVqc25aSUV6RHhkYjRtM2MrcW1tTzIK",
       "endpoints": [
-        "https://github.com/CodeMaverick-143/Recoil/releases/latest/download/latest.json"
+        "https://github.com/ferrix-lab/Recoil/releases/latest/download/latest.json"
       ]
     }
   }

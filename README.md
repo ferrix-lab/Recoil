@@ -101,7 +101,7 @@ Before running Recoil, ensure you have the following installed:
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/CodeMaverick-143/Recoil.git
+    git clone https://github.com/ferrix-lab/Recoil.git
     cd recoil
     ```
 
@@ -145,7 +145,7 @@ does *not* collect are in [PRIVACY.md](PRIVACY.md).
 ## Security
 
 Report vulnerabilities through
-[private vulnerability reporting](https://github.com/CodeMaverick-143/Recoil/security/advisories/new).
+[private vulnerability reporting](https://github.com/ferrix-lab/Recoil/security/advisories/new).
 [SECURITY.md](SECURITY.md) covers the disclosure process, signing-key custody, and — stated plainly —
 the security gaps this project still has, including that macOS builds are not yet signed or
 notarized.

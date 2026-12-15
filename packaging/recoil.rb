@@ -15,11 +15,11 @@ cask "recoil" do
   version "1.4.3"
   sha256 "REPLACE_WITH_SHA256_OF_THE_DMG"
 
-  url "https://github.com/CodeMaverick-143/Recoil/releases/download/v#{version}/Recoil_#{version}_universal.dmg",
-      verified: "github.com/CodeMaverick-143/Recoil/"
+  url "https://github.com/ferrix-lab/Recoil/releases/download/v#{version}/Recoil_#{version}_universal.dmg",
+      verified: "github.com/ferrix-lab/Recoil/"
   name "Recoil"
   desc "Find and stop the process holding a network port"
-  homepage "https://github.com/CodeMaverick-143/Recoil"
+  homepage "https://github.com/ferrix-lab/Recoil"
 
   livecheck do
     url :url

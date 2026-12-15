@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [`ROADMAP.md`](https://github.com/CodeMaverick-143/Recoil/blob/main/ROADMAP.md) first —
+        Check [`ROADMAP.md`](https://github.com/ferrix-lab/Recoil/blob/main/ROADMAP.md) first —
         it may already be planned, or deliberately ruled out with reasons.
 
   - type: textarea

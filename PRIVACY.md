@@ -114,6 +114,6 @@ date at the top of this document will change. Analytics defaults will not be wid
 
 ## Contact
 
-Please open an issue at [github.com/CodeMaverick-143/Recoil/issues](https://github.com/CodeMaverick-143/Recoil/issues),
-or use [private vulnerability reporting](https://github.com/CodeMaverick-143/Recoil/security/advisories/new)
+Please open an issue at [github.com/ferrix-lab/Recoil/issues](https://github.com/ferrix-lab/Recoil/issues),
+or use [private vulnerability reporting](https://github.com/ferrix-lab/Recoil/security/advisories/new)
 for anything sensitive.

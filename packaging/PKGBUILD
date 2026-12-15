@@ -13,7 +13,7 @@ pkgver=1.4.3
 pkgrel=1
 pkgdesc="Find and stop the process holding a network port"
 arch=('x86_64')
-url="https://github.com/CodeMaverick-143/Recoil"
+url="https://github.com/ferrix-lab/Recoil"
 license=('MIT')
 # lsof is a hard runtime requirement: the port scan shells out to it and reports an
 # install hint rather than working without it.

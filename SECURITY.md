@@ -5,7 +5,7 @@ higher-value target than its size suggests, and this document is written accordi
 
 ## Reporting a vulnerability
 
-Use **[private vulnerability reporting](https://github.com/CodeMaverick-143/Recoil/security/advisories/new)**
+Use **[private vulnerability reporting](https://github.com/ferrix-lab/Recoil/security/advisories/new)**
 on this repository. It is private until an advisory is published, so a report cannot leak the issue.
 
 Please do not open a public issue for a security problem.

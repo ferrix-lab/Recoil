@@ -11,7 +11,7 @@ import app from "../../../package.json";
 
 export const VERSION: string = app.version;
 
-const REPO = "https://github.com/CodeMaverick-143/Recoil";
+const REPO = "https://github.com/ferrix-lab/Recoil";
 
 export const RELEASES_URL = `${REPO}/releases`;
 export const RELEASE_URL = `${REPO}/releases/tag/v${VERSION}`;
